@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PolyGuru - System Architecture & Technical Design Document</title>
+
+  <!-- Google Fonts: Roboto & Roboto Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --g-blue: #4285f4;
+      --g-blue-light: rgba(66, 133, 244, 0.15);
+      --g-green: #34a853;
+      --g-green-light: rgba(52, 168, 83, 0.15);
+      --g-yellow: #fbbc04;
+      --g-yellow-light: rgba(251, 188, 4, 0.15);
+      --g-red: #ea4335;
+      --g-red-light: rgba(234, 67, 53, 0.15);
+
+      --bg: #0e0f12;
+      --surface: #1a1b1f;
+      --surface-elevated: #24252a;
+      --border: #32353b;
+
+      --text: #e8eaed;
+      --text-secondary: #9aa0a6;
+      --text-muted: #70757a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Document Header */
+    .doc-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      margin-bottom: 32px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .doc-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green));
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot.blue { background: var(--g-blue); }
+    .dot.red { background: var(--g-red); }
+    .dot.yellow { background: var(--g-yellow); }
+    .dot.green { background: var(--g-green); }
+
+    .doc-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .doc-subtitle {
+      font-size: 1.05rem;
+      color: var(--g-text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meta-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--g-text-secondary);
+    }
+
+    .meta-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .meta-value a {
+      color: var(--g-blue);
+      text-decoration: none;
+    }
+
+    .meta-value a:hover {
+      text-decoration: underline;
+    }
+
+    /* Document Content Sections */
+    .doc-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .section-title span.number {
+      background: var(--g-blue-light);
+      color: var(--g-blue);
+      font-size: 0.9rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
+    p {
+      color: var(--text);
+      margin-bottom: 16px;
+      font-size: 0.96rem;
+    }
+
+    ul, ol {
+      margin-bottom: 16px;
+      padding-left: 24px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* Architecture Diagram Box */
+    .arch-diagram {
+      background: #141518;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px 0;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.85rem;
+      color: #a6accd;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.5;
+    }
+
+    /* Code Blocks */
+    pre {
+      background: #141518;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.85rem;
+      color: #e8eaed;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+
+    code {
+      font-family: 'Roboto Mono', monospace;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      color: var(--g-yellow);
+    }
+
+    /* Highlight Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .info-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .info-card.blue { border-top: 3px solid var(--g-blue); }
+    .info-card.green { border-top: 3px solid var(--g-green); }
+    .info-card.yellow { border-top: 3px solid var(--g-yellow); }
+    .info-card.red { border-top: 3px solid var(--g-red); }
+
+    .card-heading {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-elevated);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 24px 0;
+      color: var(--g-text-secondary);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Document Header -->
+    <header class="doc-header">
+      <div class="brand-group">
+        <div class="dots">
+          <span class="dot blue"></span>
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <span style="font-weight: 700; color: var(--g-blue); font-size: 1.1rem;">Google Cloud Architecture Design Document</span>
+      </div>
+
+      <h1 class="doc-title">PolyGuru Weather</h1>
+      <p class="doc-subtitle">Agricultural Field GIS Polygon Management & WeatherNext 2 BigQuery AI Forecast Integration</p>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Author</span>
+          <span class="meta-value">aosterloh</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">GitHub Repository</span>
+          <span class="meta-value"><a href="https://github.com/aosterloh/polyguru" target="_blank">aosterloh/polyguru</a></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">GCP Project</span>
+          <span class="meta-value">aosterloh-cs-muc (EU)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Cloud Run Service</span>
+          <span class="meta-value"><a href="https://polyguru-557450838719.europe-west3.run.app" target="_blank">Live Application</a></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. Executive Summary -->
+    <section class="doc-section">
+      <h2 class="section-title"><span class="number">01</span> Executive Summary</h2>
+      <p>
+        <strong>PolyGuru Weather</strong> is a web application combining real-time spatial agricultural field polygon editing with 15-day AI weather forecast analytics powered by Google Cloud BigQuery and WeatherNext 2 models.
+      </p>
+      <p>
+        The platform allows agricultural farm managers to inspect parcel geometries, draw new field boundaries, edit polygon vertices with instant geodesic hectare ($ha$) surface calculations, and analyze WeatherNext 2 64-member AI ensemble weather forecasts directly linked via BigQuery SQL spatial queries.
+      </p>
+    </section>
+
+    <!-- 2. System Architecture -->
+    <section class="doc-section">
+      <h2 class="section-title"><span class="number">02</span> System Architecture & Tech Stack</h2>
+      <p>The system follows a containerized cloud-native architecture deployed on Google Cloud Run and integrated with BigQuery:</p>
+
+      <div class="arch-diagram">
++-----------------------------------------------------------------------------------+
+|                                 BROWSER CLIENT                                    |
+|  [ Modern HTML5 / Google Material Styling / Leaflet Geoman / Chart.js Ensemble ]  |
++----------------------------------------+------------------------------------------+
+                                         |
+                                HTTP / HTTPS (PORT 8080)
+                                         v
++-----------------------------------------------------------------------------------+
+|                        GOOGLE CLOUD RUN SERVICE: polyguru                |
+|  Container Environment: Python 3.11 Slim + Google Cloud SDK (gcloud / bq CLI)    |
+|                                                                                   |
+|  +-----------------------------------------------------------------------------+  |
+|  |  HTTP Server (server.py)                                                     |  |
+|  |  * Authentication Gate & Password Verification (/api/login)                  |  |
+|  |  * Boundary Persistence & CSV/WKT Generator (/api/save_fields)              |  |
+|  |  * Security Headers: Cache-Control: no-cache, no-store, must-revalidate     |  |
+|  |  * Legacy Route Redirects (302 Redirect /map.html -> /)                      |  |
+|  +-------------------------------------+---------------------------------------+  |
++----------------------------------------|------------------------------------------+
+                                         |
+                                  `bq load` / `bq query`
+                                         v
++-----------------------------------------------------------------------------------+
+|                            GOOGLE CLOUD BIGQUERY (EU)                             |
+|  Dataset: aosterloh-cs-muc.weathernext_demo                                       |
+|  * Table: fields (Columns: field_id, name, crop_type, area_ha, polygon_geog)      |
+|  * Public Dataset Integration: bigquery-public-data.noaa_global_forecast_system   |
++-----------------------------------------------------------------------------------+
+      </div>
+
+      <div class="card-grid">
+        <div class="info-card blue">
+          <div class="card-heading">Frontend Layer</div>
+          <p>HTML5, Vanilla CSS with Google Material colors (<code>#4285F4</code>, <code>#34A853</code>, <code>#FBBC04</code>, <code>#EA4335</code>), Leaflet.js satellite maps, Leaflet Geoman vertex drawing, Chart.js ensemble charts.</p>
+        </div>
+        <div class="info-card green">
+          <div class="card-heading">Backend & API</div>
+          <p>Python HTTP micro-server (<code>server.py</code>) running inside Docker on Cloud Run. Handles authentication API, boundary saving, WKT generation, and BigQuery synchronization.</p>
+        </div>
+        <div class="info-card yellow">
+          <div class="card-heading">Data & Spatial Engine</div>
+          <p>Google Cloud BigQuery storing native <code>GEOGRAPHY</code> geometries (polygons and centroid points), spatial joins using <code>ST_DWITHIN</code> and <code>ST_GEOGFROMTEXT</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Security & Access Control -->
+    <section class="doc-section">
+      <h2 class="section-title"><span class="number">03</span> Security & Access Control</h2>
+      <p>To prevent unauthorized access during public demonstrations, PolyGuru implements a standalone authentication gate:</p>
+
+      <ul>
+        <li><strong>Standalone Password Gate:</strong> The main application shell (navbar, satellite maps, sidebar, forecast charts) is hidden by default (<code>display: none</code>) and is not rendered in the DOM layout until the password is verified.</li>
+        <li><strong>Environment Variable Configuration:</strong> The backend checks passwords against the <code>APP_PASSWORD</code> environment variable (default: <code>poly2026</code>).</li>
+        <li><strong>Zero-Cache HTTP Headers:</strong> Every server response includes:
+          <pre>Cache-Control: no-cache, no-store, must-revalidate
+Pragma: no-cache
+Expires: 0</pre>
+        </li>
+        <li><strong>Route Shielding:</strong> Any direct request for legacy paths (e.g. <code>/map.html</code>) returns an HTTP 302 redirect directly to <code>/</code>.</li>
+      </ul>
+    </section>
+
+    <!-- 4. Dynamic Geodesic Area Calculation -->
+    <section class="doc-section">
+      <h2 class="section-title"><span class="number">04</span> Dynamic Geodesic Area Calculation ($ha$)</h2>
+      <p>
+        When users edit polygon vertices or draw new field parcels, the surface area in hectares ($ha$) is recalculated in real time using the geodesic surface formula:
+      </p>
+
+      <pre>metersPerDegLat = 111320.0
+metersPerDegLon = 111320.0 * cos(avgLat)
+
+areaM2 = 0.5 * | ∑ (X_i * Y_{i+1} - X_{i+1} * Y_i) |
+area_ha = areaM2 / 10000.0</pre>
+
+      <p>
+        The calculation is hooked directly into Leaflet Geoman events (<code>pm:edit</code>, <code>pm:markerdragend</code>, <code>pm:vertexadded</code>, <code>pm:vertexremoved</code>) so popup labels, sidebar parcel lists, total farm surface statistics, and WeatherNext 2 header summaries update dynamically while dragging vertices.
+      </p>
+    </section>
+
+    <!-- 5. BigQuery Data Model & SQL Queries -->
+    <section class="doc-section">
+      <h2 class="section-title"><span class="number">05</span> BigQuery Data Model & SQL Queries</h2>
+      <p>Field geometries are persisted to local GeoJSON/CSV and synced to BigQuery table <code>aosterloh-cs-muc.weathernext_demo.fields</code> in region <code>EU</code>:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Column Name</th>
+            <th>Data Type</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>field_id</code></td>
+            <td>STRING</td>
+            <td>Unique parcel identifier (e.g., <code>FIELD_001</code>)</td>
+          </tr>
+          <tr>
+            <td><code>name</code></td>
+            <td>STRING</td>
+            <td>Parcel designation name (e.g., <i>Baasdorf North - Parcel A</i>)</td>
+          </tr>
+          <tr>
+            <td><code>crop_type</code></td>
+            <td>STRING</td>
+            <td>Current crop species (e.g., <i>Winter Wheat, Corn, Rapeseed</i>)</td>
+          </tr>
+          <tr>
+            <td><code>area_ha</code></td>
+            <td>FLOAT64</td>
+            <td>Geodesic surface area in hectares ($ha$)</td>
+          </tr>
+          <tr>
+            <td><code>center_geog</code></td>
+            <td>GEOGRAPHY</td>
+            <td>WGS84 centroid point (<code>ST_GEOGPOINT</code>)</td>
+          </tr>
+          <tr>
+            <td><code>polygon_geog</code></td>
+            <td>GEOGRAPHY</td>
+            <td>WGS84 polygon boundary (<code>ST_GEOGFROMTEXT</code> WKT)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin: 20px 0 10px 0; font-size: 1.1rem; color: #fff;">Example WeatherNext 2 Spatial Query:</h3>
+      <pre>SELECT 
+  f.field_id,
+  f.name AS field_name,
+  f.crop_type,
+  f.area_ha,
+  w.init_time,
+  w.lead_time_hours,
+  ROUND(w.temperature_2m_mean - 273.15, 2) AS temp_celsius,
+  ROUND(w.total_precipitation_mean * 1000, 2) AS precip_mm
+FROM `aosterloh-cs-muc.weathernext_demo.fields` f
+CROSS JOIN `bigquery-public-data.weathernext_2_0_0_mean` w
+WHERE f.field_id = 'FIELD_001'
+  AND ST_DWITHIN(f.polygon_geog, ST_GEOGPOINT(w.longitude, w.latitude), 15000)
+ORDER BY w.lead_time_hours ASC;</pre>
+    </section>
+
+    <!-- 6. Deployment Workflow -->
+    <section class="doc-section">
+      <h2 class="section-title"><span class="number">06</span> Deployment & Operations Workflow</h2>
+      <p>The application is built using standard Docker containers and deployed via Google Cloud SDK:</p>
+
+      <pre># 1. Build & Deploy to Cloud Run
+gcloud run deploy polyguru \
+  --source . \
+  --project aosterloh-cs-muc \
+  --region europe-west3 \
+  --allow-unauthenticated
+
+# 2. Update Password Environment Variable
+gcloud run services update polyguru \
+  --set-env-vars APP_PASSWORD="YourCustomPassword" \
+  --project aosterloh-cs-muc \
+  --region europe-west3</pre>
+    </section>
+
+    <footer class="footer">
+      PolyGuru Design Document • Created by <strong>aosterloh</strong> • Hosted on <a href="https://github.com/aosterloh/polyguru" style="color: var(--g-blue);">GitHub (aosterloh/polyguru)</a>
+    </footer>
+
+  </div>
+
+</body>
+</html>

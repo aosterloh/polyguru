@@ -1,0 +1,7 @@
+field_id,name,farm_name,region,crop_type,area_ha,center_lat,center_lon,wkt_geometry
+FIELD_001,Baasdorf North - Parcel A,Agrar Precision Farm,Baasdorf / Köthen,Winter Wheat,118.4,51.709,11.9818,"POLYGON((11.9765 51.7042, 11.9852 51.7042, 11.988 51.7058, 11.9885 51.7138, 11.9752 51.7135, 11.9765 51.7042))"
+FIELD_002,Baasdorf East - Arensdorf Road,Agrar Precision Farm,Baasdorf / Köthen,Corn (Maize),94.6,51.6998,11.9933,"POLYGON((11.9855 51.7025, 12.0005 51.7028, 12.0012 51.697, 11.986 51.6968, 11.9855 51.7025))"
+FIELD_003,Edderitz East / Lake Parcel,Agrar Precision Farm,Baasdorf / Köthen,Rapeseed (Canola),136.2,51.6993,11.966,"POLYGON((11.9565 51.6955, 11.9745 51.696, 11.9755 51.7032, 11.9575 51.7028, 11.9565 51.6955))"
+FIELD_004,Arensdorf South / Gahrendorf,Agrar Precision Farm,Baasdorf / Köthen,Sugar Beet,122.1,51.6923,11.996,"POLYGON((11.987 51.696, 12.0055 51.6965, 12.0045 51.6885, 11.9865 51.688, 11.987 51.696))"
+FIELD_005,Maasdorf North Parcel,Agrar Precision Farm,Baasdorf / Köthen,Winter Barley,105.8,51.6853,11.9635,"POLYGON((11.954 51.6815, 11.973 51.682, 11.972 51.689, 11.9535 51.6885, 11.954 51.6815))"
+FIELD_006,Pfriemsdorf West / Wölknitz,Agrar Precision Farm,Baasdorf / Köthen,Sunflowers,141.0,51.7148,11.9988,"POLYGON((11.99 51.71, 12.0075 51.7105, 12.0085 51.7195, 11.9895 51.719, 11.99 51.71))"
